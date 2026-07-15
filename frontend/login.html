@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | SmartRAG Chat</title>
+  <script src="assets/js/theme.js?v=phase8-dashboard"></script>
+  <link rel="stylesheet" href="assets/css/variables.css?v=phase8-dashboard">
+  <link rel="stylesheet" href="assets/css/styles.css?v=phase8-dashboard">
+</head>
+<body class="auth-page">
+  <button type="button" class="theme-toggle auth-theme-toggle" data-theme-toggle aria-pressed="false">
+    <span class="theme-toggle-track"><span class="theme-toggle-dot"></span></span>
+    <span data-theme-label>Modo claro</span>
+  </button>
+  <main class="login-panel">
+    <img class="login-logo" src="assets/branding/ccima-logo.png?v=transparent" alt="CCIMA">
+    <h1>SmartRAG Chat</h1>
+    <p class="muted">Inicia sesión para continuar.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">Correo</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="error" id="loginError"></p>
+      <button class="primary" type="submit">Entrar</button>
+    </form>
+  </main>
+
+  <div class="loading-overlay" data-loading hidden>
+    <div class="loading-box">
+      <img src="assets/branding/ccima-logo.png?v=transparent" alt="CCIMA">
+      <strong>Validando acceso</strong>
+      <span>Espera un momento...</span>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js?v=phase8-dashboard"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const error = document.getElementById('loginError');
+      error.textContent = '';
+
+      try {
+        const data = await apiRequest('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+          }),
+        });
+        localStorage.setItem('smartRagToken', data.token);
+        window.location.href = 'index.html';
+      } catch (exception) {
+        error.textContent = exception.message;
+      }
+    });
+  </script>
+</body>
+</html>

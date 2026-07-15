@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartRAG Chat</title>
+  <script src="assets/js/theme.js?v=phase15-reports"></script>
+  <link rel="stylesheet" href="assets/css/variables.css?v=phase15-reports">
+  <link rel="stylesheet" href="assets/css/styles.css?v=phase15-reports">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <h1 class="brand"><img src="assets/branding/ccima-logo.png?v=transparent" alt="CCIMA">SmartRAG</h1>
+      <nav class="nav" aria-label="Principal">
+        <button type="button" data-view-target="home" data-home-dashboard class="active">Inicio</button>
+        <button type="button" data-view-target="users" data-superuser-only>Usuarios</button>
+        <button type="button" data-view-target="groups" data-superuser-only>Grupos</button>
+        <button type="button" data-view-target="files" data-admin-files-only>Archivos</button>
+        <button type="button" data-view-target="reports" data-admin-files-only>Reportes</button>
+        <button type="button" data-view-target="chat">Chat RAG</button>
+        <button type="button" data-view-target="audit" data-superuser-only>Auditoria</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <strong data-user-name>Cargando...</strong>
+          <div class="muted" data-user-email></div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">
+            <span class="theme-toggle-track"><span class="theme-toggle-dot"></span></span>
+            <span data-theme-label>Modo claro</span>
+          </button>
+          <button type="button" data-logout>Cerrar sesion</button>
+        </div>
+      </header>
+
+      <section class="panel" data-view="home">
+        <h2 class="section-title">Dashboard</h2>
+        <p>Usuario autenticado: <span class="role-pill" data-user-role></span></p>
+        <p class="muted">Resumen operativo de usuarios, grupos y archivos cargados.</p>
+
+        <div class="dashboard-grid">
+          <div class="stat">
+            <span class="muted">Usuarios</span>
+            <strong data-dashboard-users>0</strong>
+          </div>
+          <div class="stat">
+            <span class="muted">Grupos</span>
+            <strong data-dashboard-groups>0</strong>
+          </div>
+          <div class="stat">
+            <span class="muted">Archivos</span>
+            <strong data-dashboard-files>0</strong>
+          </div>
+          <div class="stat">
+            <span class="muted">Vigentes</span>
+            <strong data-dashboard-current>0</strong>
+          </div>
+          <div class="stat">
+            <span class="muted">Por vencer</span>
+            <strong data-dashboard-expiring>0</strong>
+          </div>
+          <div class="stat">
+            <span class="muted">Vencidos / Error</span>
+            <strong data-dashboard-risk>0</strong>
+          </div>
+        </div>
+
+        <div class="dashboard-panels">
+          <section class="dashboard-card">
+            <h3>Documentos por grupo</h3>
+            <div data-docs-by-group></div>
+          </section>
+          <section class="dashboard-card">
+            <h3>Estado documental</h3>
+            <div data-docs-by-status></div>
+          </section>
+          <section class="dashboard-card" data-users-by-group-card>
+            <h3>Usuarios por grupo</h3>
+            <div data-users-by-group></div>
+          </section>
+          <section class="dashboard-card">
+            <h3>Proximos vencimientos</h3>
+            <div data-expiring-docs></div>
+          </section>
+          <section class="dashboard-card dashboard-card-wide" data-recent-activity-card>
+            <h3>Actividad reciente</h3>
+            <div data-recent-activity></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel" data-view="reports" hidden>
+        <h2 class="section-title">Reportes</h2>
+        <div class="status-line" data-reports-status></div>
+        <p class="muted">Exporta reportes CSV conforme al alcance de permisos del usuario autenticado.</p>
+
+        <div class="reports-grid">
+          <article class="report-card">
+            <h3>Documentos</h3>
+            <p class="muted">Archivo, grupo, version, estado, responsable, fechas de carga y modificacion.</p>
+            <button type="button" data-report-export="documents">Descargar CSV</button>
+          </article>
+          <article class="report-card">
+            <h3>Vigencias</h3>
+            <p class="muted">Fecha de validacion, caducidad, estado de vigencia y documentos por vencer.</p>
+            <button type="button" data-report-export="expirations">Descargar CSV</button>
+          </article>
+          <article class="report-card">
+            <h3>Grupos</h3>
+            <p class="muted">Catalogo de grupos autorizados y cantidad de documentos asociados.</p>
+            <button type="button" data-report-export="groups">Descargar CSV</button>
+          </article>
+          <article class="report-card" data-superuser-only>
+            <h3>Usuarios</h3>
+            <p class="muted">Usuarios registrados, rol global, estado, creador y fechas de control.</p>
+            <button type="button" data-report-export="users">Descargar CSV</button>
+          </article>
+          <article class="report-card" data-superuser-only>
+            <h3>Actividad documental</h3>
+            <p class="muted">Bitacora de acciones recientes sobre archivos, usuarios, grupos y chat.</p>
+            <button type="button" data-report-export="activity">Descargar CSV</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" data-view="users" hidden>
+        <h2 class="section-title">Usuarios</h2>
+        <div class="status-line" data-users-status></div>
+        <form class="form-grid" data-user-form>
+          <input type="hidden" name="id">
+          <div class="field compact">
+            <label>Nombre</label>
+            <input name="name" required>
+          </div>
+          <div class="field compact">
+            <label>Correo</label>
+            <input name="email" type="email" required>
+          </div>
+          <div class="field compact">
+            <label>Contrasena nueva</label>
+            <input name="password" type="password" placeholder="Solo para crear o cambiar">
+          </div>
+          <div class="field compact">
+            <label>Rol global</label>
+            <select name="globalRole">
+              <option value="none">Sin rol global</option>
+              <option value="superuser">Super usuario</option>
+            </select>
+          </div>
+          <label class="check-row"><input name="active" type="checkbox" checked> Activo</label>
+          <div class="form-actions">
+            <button type="submit">Guardar usuario</button>
+            <button type="button" data-user-form-reset>Limpiar</button>
+          </div>
+        </form>
+
+        <div class="split-grid">
+          <div>
+            <h3>Usuarios registrados</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+              <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Creado por</th><th>Creado</th><th>Modificado</th><th></th></tr>
+                </thead>
+                <tbody data-users-table></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3>Grupos del usuario</h3>
+            <p class="muted" data-selected-user>Selecciona un usuario.</p>
+            <form class="inline-form" data-membership-form>
+              <select name="groupId" required></select>
+              <select name="role">
+                <option value="basic">Basico</option>
+                <option value="admin">Administrador</option>
+              </select>
+              <button type="submit">Asignar</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Grupo</th><th>Rol</th><th></th></tr>
+                </thead>
+                <tbody data-user-groups-table></tbody>
+              </table>
+            </div>
+            <div class="permissions-panel">
+              <h3>Permisos de consulta</h3>
+              <p class="muted">Selecciona uno o mas grupos autorizados para consulta. Los archivos especificos son permisos adicionales.</p>
+              <div class="permissions-grid">
+                <div>
+                  <h4>Grupos autorizados</h4>
+                  <div class="check-list" data-user-group-permissions></div>
+                </div>
+                <div>
+                  <h4>Archivos especificos adicionales</h4>
+                  <div class="check-list" data-user-file-permissions></div>
+                </div>
+              </div>
+              <button type="button" data-permissions-save>Guardar permisos</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-view="groups" hidden>
+        <h2 class="section-title">Grupos</h2>
+        <div class="status-line" data-groups-status></div>
+        <form class="form-grid" data-group-form>
+          <input type="hidden" name="id">
+          <div class="field compact">
+            <label>Nombre</label>
+            <input name="name" required>
+          </div>
+          <div class="field compact wide">
+            <label>Descripcion</label>
+            <input name="description">
+          </div>
+          <label class="check-row"><input name="active" type="checkbox" checked> Activo</label>
+          <div class="form-actions">
+            <button type="submit">Guardar grupo</button>
+            <button type="button" data-group-form-reset>Limpiar</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Nombre</th><th>Descripcion</th><th>Estado</th><th>Creado por</th><th>Creado</th><th>Modificado</th><th></th></tr>
+            </thead>
+            <tbody data-groups-table></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" data-view="files" hidden>
+        <h2 class="section-title">Archivos</h2>
+        <div class="status-line" data-files-status></div>
+        <form class="form-grid files-form" data-file-form>
+          <div class="field compact" data-file-group-field>
+            <label>Grupo</label>
+            <select name="group_id" required></select>
+          </div>
+          <div class="field compact">
+            <label>Archivo PDF/imagen</label>
+            <label class="file-picker">
+              <input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" required data-file-input>
+              <span class="file-picker-button">Seleccionar archivo</span>
+              <span class="file-picker-name" data-file-name>Ningun archivo seleccionado</span>
+            </label>
+          </div>
+          <div class="field compact">
+            <label>Nombre visible</label>
+            <input name="display_name">
+          </div>
+          <div class="field compact">
+            <label>Version</label>
+            <input name="version_label" value="V1.0" required pattern="^V[0-9]+\.[0-9]+$" placeholder="V1.0">
+          </div>
+          <div class="field compact">
+            <label>Fecha de validacion</label>
+            <input name="policy_effective_date" type="date" required>
+          </div>
+          <div class="field compact">
+            <label>Vence</label>
+            <input name="policy_expiration_date" type="date">
+          </div>
+          <label class="check-row"><input name="no_expiration" type="checkbox" data-no-expiration> Sin caducidad</label>
+          <div class="field compact wide">
+            <label>Descripcion</label>
+            <input name="description">
+          </div>
+          <div class="form-actions">
+            <button type="submit">Subir archivo</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Archivo</th><th>Grupo</th><th>Estado</th><th>Caducidad</th><th>Version</th><th>Creado por</th><th>Creado</th><th>Modificado</th><th></th></tr>
+            </thead>
+            <tbody data-files-table></tbody>
+          </table>
+        </div>
+
+        <div class="chunks-panel" data-chunks-panel hidden>
+          <h3>Chunks del archivo</h3>
+          <div data-chunks-list></div>
+        </div>
+      </section>
+
+      <section class="panel" data-view="chat" hidden>
+        <h2 class="section-title">Chat RAG</h2>
+        <div class="status-line" data-chat-status></div>
+        <div class="chat-layout">
+          <aside class="chat-sessions">
+            <button type="button" data-new-chat>Nueva conversacion</button>
+            <p class="muted small">El chat busca en todos los archivos procesados del sistema. El historial no se puede borrar ni modificar.</p>
+            <div data-chat-sessions></div>
+          </aside>
+
+          <div class="chat-workspace">
+            <div class="chat-history" data-chat-history>
+              <p class="muted">Haz una pregunta sobre los archivos procesados disponibles para tus grupos.</p>
+            </div>
+            <form class="chat-form" data-chat-form>
+              <textarea name="message" rows="3" placeholder="Pregunta sobre tus documentos..." required></textarea>
+              <button type="submit">Enviar</button>
+            </form>
+            <p class="muted small">Enter envia. Shift + Enter agrega salto de linea.</p>
+          </div>
+
+          <aside class="preview-panel" data-preview-panel>
+            <div class="preview-header">
+              <div>
+                <strong data-preview-title>Previsualizador</strong>
+                <p class="muted small" data-preview-meta>Selecciona una referencia para abrir el archivo.</p>
+              </div>
+              <div class="preview-actions">
+                <button type="button" data-preview-zoom-out>-</button>
+                <button type="button" data-preview-zoom-reset>100%</button>
+                <button type="button" data-preview-zoom-in>+</button>
+              </div>
+            </div>
+            <div class="preview-pages">
+              <button type="button" data-preview-prev>Anterior</button>
+              <span data-preview-page>Pagina -</span>
+              <button type="button" data-preview-next>Siguiente</button>
+            </div>
+            <div class="preview-stage" data-preview-stage>
+              <p class="muted">Aqui se mostrara el PDF o imagen citado por el chat.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel" data-view="audit" hidden>
+        <h2 class="section-title">Auditoria</h2>
+        <div class="status-line" data-audit-status></div>
+        <p class="muted">Ultimos 100 eventos registrados en el sistema.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Fecha</th><th>Usuario</th><th>Accion</th><th>Entidad</th><th>ID</th><th>Metadata</th></tr>
+            </thead>
+            <tbody data-audit-table></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="loading-overlay" data-loading hidden>
+    <div class="loading-box">
+      <img src="assets/branding/ccima-logo.png?v=transparent" alt="CCIMA">
+      <strong>Procesando</strong>
+      <span>Espera un momento...</span>
+    </div>
+  </div>
+
+  <div class="modal-overlay" data-modal hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle" data-modal-title>Confirmar accion</h2>
+      <p data-modal-message></p>
+      <div class="modal-actions">
+        <button type="button" data-modal-cancel>Cancelar</button>
+        <button type="button" data-modal-confirm>Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="assets/js/api.js?v=phase15-reports"></script>
+  <script src="assets/js/auth.js?v=phase15-reports"></script>
+  <script src="assets/js/app.js?v=phase15-reports"></script>
+</body>
+</html>

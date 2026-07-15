@@ -1,0 +1,42 @@
+# Environment
+.env
+backend/.env
+backend/.env.local
+backend/.env.production
+
+# Storage / uploads
+storage/
+backend/storage/
+uploads/
+backend/uploads/
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Database backups
+*.dump
+*.sql
+*.backup
+
+# Secrets
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+
+# Temporary files
+tmp/
+temp/
+cache/
+backend/.env
