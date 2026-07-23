@@ -5,6 +5,7 @@ let files = [];
 let manageableGroups = [];
 let dashboardGroupUsers = [];
 let dashboardActivity = [];
+let auditLogs = [];
 let selectedUserId = null;
 let selectedUserGroups = [];
 let selectedUserFilePermissions = new Set();
@@ -39,6 +40,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   bindReportsUi();
   bindPreviewUi();
   bindFilePickers();
+  bindTableFilters();
   bindAuditUi();
   applyInitialView();
 
@@ -310,7 +312,8 @@ async function refreshAudit() {
 
   try {
     const response = await apiRequest('/audit');
-    renderAudit(response.logs || []);
+    auditLogs = response.logs || [];
+    renderAudit(auditLogs);
     showStatusInline('audit', '');
   } catch (error) {
     showStatusInline('audit', error.message);
@@ -320,12 +323,13 @@ async function refreshAudit() {
 function renderAudit(logs) {
   const tbody = document.querySelector('[data-audit-table]');
   tbody.innerHTML = '';
-  if (!logs.length) {
+  const filteredLogs = filterByName(logs, 'audit');
+  if (!filteredLogs.length) {
     tbody.innerHTML = '<tr><td colspan="6" class="muted">Sin eventos de auditoria.</td></tr>';
     return;
   }
 
-  logs.forEach((log) => {
+  filteredLogs.forEach((log) => {
     const row = document.createElement('tr');
     row.innerHTML = `
       <td>${formatDateTime(log.created_at)}</td>
@@ -355,6 +359,23 @@ function bindReportsUi() {
   document.querySelectorAll('[data-report-export]').forEach((button) => {
     button.addEventListener('click', async () => {
       await exportReport(button.dataset.reportExport);
+    });
+  });
+}
+
+function bindTableFilters() {
+  document.querySelectorAll('[data-filter]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const target = input.dataset.filter;
+      if (target === 'users') {
+        renderUsers();
+      } else if (target === 'groups') {
+        renderGroups();
+      } else if (target === 'files') {
+        renderFiles();
+      } else if (target === 'audit') {
+        renderAudit(auditLogs);
+      }
     });
   });
 }
@@ -1029,7 +1050,12 @@ function renderFiles() {
     return;
   }
   tbody.innerHTML = '';
-  files.forEach((file) => {
+  const filteredFiles = filterByName(files, 'files');
+  if (!filteredFiles.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="muted">Sin archivos que coincidan con el filtro.</td></tr>';
+    return;
+  }
+  filteredFiles.forEach((file) => {
     const row = document.createElement('tr');
     const expiration = file.policy_expiration_date || 'Sin caducidad';
     row.innerHTML = `
@@ -1344,7 +1370,12 @@ async function deleteFile(file) {
 function renderUsers() {
   const tbody = document.querySelector('[data-users-table]');
   tbody.innerHTML = '';
-  users.forEach((user) => {
+  const filteredUsers = filterByName(users, 'users');
+  if (!filteredUsers.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="muted">Sin usuarios que coincidan con el filtro.</td></tr>';
+    return;
+  }
+  filteredUsers.forEach((user) => {
     const row = document.createElement('tr');
     row.innerHTML = `
       <td>${escapeHtml(user.name)}</td>
@@ -1372,7 +1403,12 @@ function renderUsers() {
 function renderGroups() {
   const tbody = document.querySelector('[data-groups-table]');
   tbody.innerHTML = '';
-  groups.forEach((group) => {
+  const filteredGroups = filterByName(groups, 'groups');
+  if (!filteredGroups.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="muted">Sin grupos que coincidan con el filtro.</td></tr>';
+    return;
+  }
+  filteredGroups.forEach((group) => {
     const row = document.createElement('tr');
     row.innerHTML = `
       <td>${escapeHtml(group.name)}</td>
@@ -1392,6 +1428,39 @@ function renderGroups() {
     tbody.appendChild(row);
   });
   labelResponsiveTables(tbody.closest('table'));
+}
+
+function filterByName(items, target) {
+  const query = normalizeSearch(document.querySelector(`[data-filter="${target}"]`)?.value || '');
+  if (!query) {
+    return items;
+  }
+
+  return items.filter((item) => normalizeSearch(searchTextFor(target, item)).includes(query));
+}
+
+function searchTextFor(target, item) {
+  if (target === 'users') {
+    return `${item.name || ''} ${item.email || ''}`;
+  }
+  if (target === 'groups') {
+    return `${item.name || ''} ${item.description || ''}`;
+  }
+  if (target === 'files') {
+    return `${item.display_name || ''} ${item.original_name || ''}`;
+  }
+  if (target === 'audit') {
+    return `${item.user_name || ''} Usuario ${item.user_id || ''}`;
+  }
+  return '';
+}
+
+function normalizeSearch(value) {
+  return String(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 }
 
 function renderMembershipGroupOptions() {

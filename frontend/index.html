@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SmartRAG Chat</title>
-  <script src="assets/js/theme.js?v=phase15-reports"></script>
-  <link rel="stylesheet" href="assets/css/variables.css?v=phase15-reports">
-  <link rel="stylesheet" href="assets/css/styles.css?v=phase15-reports">
+  <script src="assets/js/theme.js?v=phase16-filters-password"></script>
+  <link rel="stylesheet" href="assets/css/variables.css?v=phase16-filters-password">
+  <link rel="stylesheet" href="assets/css/styles.css?v=phase16-filters-password">
 </head>
 <body>
   <div class="app-shell">
@@ -162,6 +162,10 @@
         <div class="split-grid">
           <div>
             <h3>Usuarios registrados</h3>
+            <div class="table-filter">
+              <label for="usersFilter">Buscar por nombre</label>
+              <input id="usersFilter" type="search" placeholder="Nombre o correo..." data-filter="users">
+            </div>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -230,6 +234,10 @@
           </div>
         </form>
 
+        <div class="table-filter">
+          <label for="groupsFilter">Buscar por nombre</label>
+          <input id="groupsFilter" type="search" placeholder="Nombre de grupo..." data-filter="groups">
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -282,6 +290,10 @@
           </div>
         </form>
 
+        <div class="table-filter">
+          <label for="filesFilter">Buscar por nombre</label>
+          <input id="filesFilter" type="search" placeholder="Nombre de archivo..." data-filter="files">
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -346,6 +358,10 @@
         <h2 class="section-title">Auditoria</h2>
         <div class="status-line" data-audit-status></div>
         <p class="muted">Ultimos 100 eventos registrados en el sistema.</p>
+        <div class="table-filter">
+          <label for="auditFilter">Buscar por nombre</label>
+          <input id="auditFilter" type="search" placeholder="Nombre de usuario..." data-filter="audit">
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -378,8 +394,8 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="assets/js/api.js?v=phase15-reports"></script>
-  <script src="assets/js/auth.js?v=phase15-reports"></script>
-  <script src="assets/js/app.js?v=phase15-reports"></script>
+  <script src="assets/js/api.js?v=phase16-filters-password"></script>
+  <script src="assets/js/auth.js?v=phase16-filters-password"></script>
+  <script src="assets/js/app.js?v=phase16-filters-password"></script>
 </body>
 </html>
